@@ -20,7 +20,8 @@ const SAMPLES = ['akiec_ISIC_0024511', 'bcc_ISIC_0024345', 'bkl_ISIC_0024336', '
   'mel_ISIC_0024367', 'nv_ISIC_0024306', 'vasc_ISIC_0024669'];
 
 const $ = (id) => document.getElementById(id);
-const state = { session: null, meta: null, lut: null, bitmap: null, busy: false };
+const state = { session: null, meta: null, lut: null, conformal: null, bitmap: null, busy: false,
+  pool: null, truth: null, tally: { right: 0, total: 0 }, lastRandom: null };
 
 /* ---------- Tabs ---------- */
 document.querySelectorAll('.tabs button').forEach((btn) => {
@@ -38,6 +39,38 @@ $('classRef').innerHTML = ['mel', 'bcc', 'akiec', 'bkl', 'df', 'nv', 'vasc'].map
 $('samples').innerHTML = SAMPLES.map((s) =>
   `<button type="button" data-src="samples/${s}.jpg" title="${CLASS_NAMES[s.split('_')[0]]} (test image)">` +
   `<img src="samples/${s}.jpg" alt="${CLASS_NAMES[s.split('_')[0]]} sample" loading="lazy"></button>`).join('');
+
+/* ---------- Random held-out test image (pool built by scripts/build_web.py) ---------- */
+fetch('data/test_pool.json').then((r) => r.json()).then((pool) => {
+  const byClass = pool.classes.map(() => []);
+  for (const [id, k] of pool.images) byClass[k].push(id);
+  state.pool = { classes: pool.classes, byClass, n: pool.images.length };
+  $('randomClass').insertAdjacentHTML('beforeend', pool.classes.map((c, k) =>
+    `<option value="${k}">${CLASS_NAMES[c]} (${byClass[k].length})</option>`).join(''));
+  $('randomHint').textContent = `Draws from all ${pool.images.length.toLocaleString()} held-out test images, ` +
+    'which the model never saw in training. "Any class" gives each class equal odds';
+  $('random').disabled = false;
+}).catch(() => { $('random').hidden = $('randomClass').hidden = true; $('randomHint').textContent = 'Random test images are unavailable.'; });
+
+$('random').addEventListener('click', async () => {
+  const p = state.pool;
+  if (!p || state.busy) return;
+  const sel = $('randomClass').value;
+  // Any class: pick the class uniformly first, so rare classes show up instead of ~67% nevi
+  const k = sel === '' ? Math.floor(Math.random() * p.classes.length) : Number(sel);
+  const ids = p.byClass[k];
+  let id = ids[Math.floor(Math.random() * ids.length)];
+  if (id === state.lastRandom && ids.length > 1) id = ids[(ids.indexOf(id) + 1) % ids.length];
+  state.lastRandom = id;
+  clearActiveSample();
+  const btn = $('random'); btn.disabled = true;
+  try {
+    const blob = await fetch(`test/${id}.webp`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+    await setImageFromBlob(blob, { auto: true, truth: { id, cls: p.classes[k], counted: true } });
+  } catch (e) {
+    showNote('Could not load the test image', `${id} failed to download. Try again.`, true);
+  } finally { btn.disabled = false; }
+});
 
 fetch('data/results.html').then((r) => r.text()).then((html) => { $('resultsBody').innerHTML = html; })
   .catch(() => { $('resultsBody').textContent = 'Could not load results.'; });
@@ -67,8 +100,9 @@ async function loadModel() {
     if (typeof ort === 'undefined') throw new Error('ONNX Runtime failed to load (check your connection or ad blocker)');
     ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
     ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-    const [meta, lut, bytes] = await Promise.all([
+    const [meta, conformal, lut, bytes] = await Promise.all([
       fetch('data/model.json').then((r) => r.json()),
+      fetch('data/conformal.json').then((r) => r.json()).catch(() => null),
       fetch('data/inferno.json').then((r) => r.json()),
       fetchWithProgress('model/lesion.onnx', (f) => {
         bar.style.width = `${Math.round(f * 100)}%`;
@@ -77,7 +111,7 @@ async function loadModel() {
     ]);
     btn.textContent = 'Preparing model…';
     state.session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
-    state.meta = meta; state.lut = lut;
+    state.meta = meta; state.lut = lut; state.conformal = conformal;
     $('meta').textContent = `EfficientNet-B0 · ${meta.variant} · seed ${meta.seed} · runs in your browser (ONNX Runtime Web)`;
     prog.hidden = true;
     btn.textContent = 'Analyze image';
@@ -93,7 +127,8 @@ async function loadModel() {
 }
 
 /* ---------- Image input ---------- */
-async function setImageFromBlob(blob, { auto = false } = {}) {
+async function setImageFromBlob(blob, { auto = false, truth = null } = {}) {
+  state.truth = truth;
   if (!blob || !blob.type.startsWith('image/')) return showNote('Unsupported file', 'Choose a JPEG, PNG or WebP image.', true);
   if (blob.size > MAX_BYTES) return showNote('Image too large', 'Upload an image under 10 MB.', true);
   let bitmap;
@@ -137,7 +172,8 @@ $('samples').addEventListener('click', async (e) => {
   if (!b) return;
   clearActiveSample(); b.classList.add('is-active');
   const blob = await fetch(b.dataset.src).then((r) => r.blob());
-  setImageFromBlob(blob, { auto: true });
+  const [cls, ...rest] = b.dataset.src.split('/').pop().replace('.jpg', '').split('_');
+  setImageFromBlob(blob, { auto: true, truth: { id: rest.join('_'), cls } });
 });
 function clearActiveSample() { document.querySelectorAll('.samples button').forEach((x) => x.classList.remove('is-active')); }
 $('analyze').addEventListener('click', () => analyze());
@@ -294,6 +330,24 @@ async function analyze() {
         `Upload a close-up dermoscopy image of a single skin lesion.<span class="mx-tag">${tag}</span>`);
       $('plate').innerHTML = '';
     } else {
+      const t = state.truth;
+      if (t && t.counted) {  // count each random draw once, even if re-analyzed
+        t.counted = false;
+        state.tally.total += 1; state.tally.right += Number(classes[r.top] === t.cls);
+        const tri = triage(classes, r.probs);
+        if (tri) {
+          state.tally.inSet = (state.tally.inSet || 0) + Number(tri.set.includes(t.cls));
+          if (RISK[t.cls] !== 'benign') {
+            state.tally.mal = (state.tally.mal || 0) + 1;
+            state.tally.malRef = (state.tally.malRef || 0) + Number(tri.refer);
+          }
+        }
+        const { right, total, inSet, mal, malRef } = state.tally;
+        $('tally').hidden = false;
+        $('tally').textContent = `This session: top class right in ${right} of ${total} random draws ` +
+          `(${Math.round(100 * right / total)}%)` + (tri ? `; true class in the set ${inSet} of ${total}` +
+          (mal ? `; ${malRef} of ${mal} malignant lesions referred` : '') : '');
+      }
       renderResult(classes, r, tag);
       renderPlate(r, classes[r.top]);
     }
@@ -319,6 +373,42 @@ function showNote(title, body, isError = false) {
   $('plate').innerHTML = '';
 }
 
+/* Conformal prediction set (experiments/conformal_report.py): class c is in the set iff 1 - p_c <= q_c.
+ * Refer whenever the set holds a malignant / pre-malignant class, or is empty (atypical image). */
+function triage(classes, probs) {
+  const cf = state.conformal;
+  if (!cf) return null;
+  const set = classes.filter((c, i) => 1 - probs[i] <= cf.thresholds[i] + 1e-12)
+    .sort((a, b) => probs[classes.indexOf(b)] - probs[classes.indexOf(a)]);
+  const refer = set.length === 0 || set.some((c) => cf.malignant.includes(c));
+  return { set, refer };
+}
+
+function triageHtml(classes, probs) {
+  const tri = triage(classes, probs), cf = state.conformal;
+  if (!tri) return '';
+  const chips = tri.set.length
+    ? tri.set.map((c) => `<span class="mx-chip"><span class="mx-dot risk-${RISK[c]}"></span>${CLASS_NAMES[c]}</span>`).join('')
+    : '<span class="mx-chip">Empty: unlike any class the model knows</span>';
+  const pct = (x) => `${Math.round(100 * x)}%`;
+  const verdict = tri.refer
+    ? ['is-refer', 'Refer to a dermatologist', tri.set.length === 0
+      ? 'No class is plausible enough to include, so the image is treated as atypical.'
+      : 'A malignant or pre-malignant class cannot be ruled out.']
+    : ['is-clear', 'Low risk under this model', 'Every plausible class is benign. This is a model output, not a diagnosis.'];
+  return `
+      <div class="mx-triage ${verdict[0]}">
+        <div class="mx-kicker">Conformal triage</div>
+        <div class="mx-verdict">${verdict[1]}</div>
+        <p>${verdict[2]}</p>
+        <div class="mx-chips" aria-label="Prediction set">${chips}</div>
+        <p class="mx-fine">Prediction set: every class the model cannot rule out. If a lesion is malignant, its class is in
+          the set at least ${pct(1 - cf.alpha_malignant)} of the time (${pct(1 - cf.alpha)} for benign classes), a
+          guarantee from split conformal prediction. On the held-out test set this flags
+          ${pct(cf.test.mel_sensitivity)} of melanomas and clears ${pct(cf.test.benign_cleared)} of benign lesions.</p>
+      </div>`;
+}
+
 function renderResult(classes, r, tag) {
   const ranked = classes.map((c, i) => [c, r.probs[i]]).sort((a, b) => b[1] - a[1]);
   const code = ranked[0][0];
@@ -335,9 +425,18 @@ function renderResult(classes, r, tag) {
       <div class="mx-kicker">Most likely</div>
       <div class="mx-head"><div class="mx-title">${CLASS_NAMES[code]}</div><div class="mx-big">${(p1 * 100).toFixed(1)}%</div></div>
       <div class="mx-sub"><span class="mx-dot risk-${RISK[code]}"></span>${RISK_LABEL[RISK[code]]} · calibrated probability</div>${close}
+${truthHtml(code)}${triageHtml(classes, r.probs)}
       <ol class="mx-list">${rows}</ol>
       <div class="mx-tag">${tag}</div>
     </div>`;
+}
+
+function truthHtml(pred) {
+  const t = state.truth;
+  if (!t) return '';
+  const ok = pred === t.cls;
+  return `<div class="mx-truth${ok ? '' : ' is-wrong'}"><span>${ok ? 'Correct' : 'Incorrect'}</span>` +
+    `<span>Ground truth: <b>${CLASS_NAMES[t.cls]}</b></span><span class="mx-code">${t.id}</span></div>`;
 }
 
 function renderPlate(r, code) {

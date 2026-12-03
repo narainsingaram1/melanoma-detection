@@ -52,12 +52,25 @@
         <div class="mx-kicker samples-label">Held-out test images, one per class. Click one to analyze it</div>
         <div class="samples" id="samples"></div>
 
+        <div class="random">
+          <div class="random-row">
+            <button type="button" class="mx-random" id="random" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+              Random test image</button>
+            <select id="randomClass" aria-label="Class to draw from">
+              <option value="">Any class</option>
+            </select>
+          </div>
+          <p class="random-hint" id="randomHint">Draws from all held-out test images, which the model never saw in training</p>
+          <p class="random-tally" id="tally" hidden></p>
+        </div>
+
         <div class="mx-ref"><div class="mx-kicker">Classes</div><ul id="classRef"></ul></div>
       </div>
 
       <div class="col-out" aria-live="polite">
         <div id="result"><div class="mx-card mx-note"><div class="mx-note-title">No image analyzed yet</div>
-          <p>Upload a dermoscopy image or pick one of the held-out test images</p></div></div>
+          <p>Upload a dermoscopy image, pick one of the held-out test images, or draw a random one</p></div></div>
         <div id="plate"></div>
       </div>
     </div>

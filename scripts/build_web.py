@@ -13,11 +13,13 @@ class c w.r.t. the activations is the same at every position and equals
   dy_c/dpooled = W1^T (1[h > 0] * W2[c]) / 49.
 Grad-CAM's channel weights are that vector, and the map is sum_k w_k A_k.
 
-    python -m scripts.build_web           # writes web/model/, web/samples/, web/data/
+    python -m scripts.build_web           # writes web/model/, web/samples/, web/data/, web/test/
+    python -m scripts.build_web --pool    # only rebuild the random test-image pool (web/test/)
 """
 import json
 import os
 import shutil
+import sys
 
 import markdown
 import numpy as np
@@ -90,6 +92,35 @@ def check_against_reference(web_model, clf, onnx_path):
     return ref
 
 
+CONFORMAL = os.path.join(ROOT, 'results', 'conformal', 'deployed')
+
+
+def conformal_md():
+    """Results-tab section for the conformal triage layer (experiments/conformal_report.py)."""
+    with open(os.path.join(CONFORMAL, 'report.json')) as f:
+        r = json.load(f)
+    p, ci, base = r['primary'], r['primary']['ci95_lesion_bootstrap'], r['test_metrics_argmax']
+    rng = lambda k: f"{p[k]:.1%} [{ci[k][0]:.1%}, {ci[k][1]:.1%}]"  # noqa: E731
+    rows = '\n'.join(f"| {k} | {v['coverage']:.3f} | {v['mean_set_size']:.2f} | {v['singleton_rate']:.0%} | "
+                     f"{v['mel_sensitivity']:.1%} | {v['malignant_sensitivity']:.1%} | {v['benign_cleared']:.1%} |"
+                     for k, v in r['grid'].items())
+    return (
+        "## Conformal triage\n\n"
+        "Each prediction comes with a *prediction set*: every class whose probability clears a per-class "
+        "threshold fitted on the validation split (class-conditional split conformal prediction). If the true "
+        f"class is melanoma, BCC or actinic keratosis, it is in the set with probability at least "
+        f"{1 - p['alpha_malignant']:.0%}; for benign classes at least {1 - p['alpha']:.0%}. An image is "
+        "labelled *low risk* only when its set holds no malignant or pre-malignant class.\n\n"
+        f"- **Argmax alone** catches {base['mel_recall']:.1%} of test melanomas\n"
+        f"- **Conformal triage** refers {rng('mel_sensitivity')} of melanomas and "
+        f"{rng('malignant_sensitivity')} of all malignant lesions, while clearing {rng('benign_cleared')} "
+        "of benign lesions (lesion-level bootstrap 95% CIs)\n"
+        f"- When the set is a single class ({p['singleton_rate']:.0%} of images), that class is right "
+        f"{p['singleton_accuracy']:.1%} of the time\n\n"
+        "| α benign / α malignant | Coverage | Mean set size | Single-class sets | Mel referred | "
+        "Malignant referred | Benign cleared |\n|---|---|---|---|---|---|---|\n" + rows)
+
+
 def results_html():
     """Results tab, generated from committed result files (same sources as the Gradio app)."""
     out = []
@@ -112,10 +143,44 @@ def results_html():
                f"expected calibration error {c['test_ece_before']:.3f} → {c['test_ece_after']:.3f}\n"
                f"- **Out-of-distribution rejection** (Mahalanobis on penultimate features): rejects {sets}; "
                f"wrongly rejects {o['test_lesion_false_rejection_rate']:.1%} of real test lesions")
+    out.append(conformal_md())
     return markdown.markdown('\n\n'.join(out), extensions=['tables'])
 
 
+POOL_SIZE = 224
+
+
+def build_test_pool():
+    """Every image of the held-out test split (lesion-level, seed 42), for the demo's random picker.
+
+    Each image is stored already resized exactly as preprocess() does (PIL bilinear to 224x224) and
+    saved as lossless WebP (~80 MB in all), so the browser's model input is pixel-identical to the
+    full-resolution evaluation. Lossy formats are not: JPEG q95 at 224 drops test balanced accuracy
+    from 0.710 to 0.674. Ground-truth labels come from the HAM10000 metadata."""
+    from PIL import Image
+    from src.dataset import prepare_data
+    data = os.path.join(ROOT, 'data', 'ham10000')
+    _, _, test_df = prepare_data(os.path.join(data, 'HAM10000_metadata.csv'), seed=42)
+    folders = [os.path.join(data, d) for d in sorted(os.listdir(data)) if d.startswith('HAM10000_images')]
+    out_dir = os.path.join(WEB, 'test')
+    shutil.rmtree(out_dir, ignore_errors=True)
+    os.makedirs(out_dir)
+    pool = []
+    for row in test_df.sort_values('image_id').itertuples():
+        src = next(p for p in (os.path.join(f, row.image_id + '.jpg') for f in folders) if os.path.exists(p))
+        img = Image.open(src).convert('RGB').resize((POOL_SIZE, POOL_SIZE), Image.BILINEAR)
+        img.save(os.path.join(out_dir, row.image_id + '.webp'), lossless=True, quality=100, method=6)
+        pool.append([row.image_id, row.dx])
+    os.makedirs(os.path.join(WEB, 'data'), exist_ok=True)
+    with open(os.path.join(WEB, 'data', 'test_pool.json'), 'w') as f:
+        json.dump({'classes': CLASSES, 'images': [[i, CLASSES.index(dx)] for i, dx in pool]}, f, separators=(',', ':'))
+    mb = sum(os.path.getsize(os.path.join(out_dir, n)) for n in os.listdir(out_dir)) / 1e6
+    print(f'test pool: {len(pool)} images, {mb:.1f} MB')
+
+
 def main():
+    if '--pool' in sys.argv:
+        return build_test_pool()
     torch.manual_seed(0)
     clf = TorchLesionClassifier(os.path.join(ROOT, 'models'))
     stats = np.load(os.path.join(ROOT, 'models', 'ood_stats.npz'))
@@ -140,6 +205,7 @@ def main():
             'mean': info['input']['mean'], 'std': info['input']['std'], 'reference': ref}
     with open(os.path.join(WEB, 'data', 'model.json'), 'w') as f:
         json.dump(meta, f, indent=1)
+    shutil.copy(os.path.join(CONFORMAL, 'conformal_web.json'), os.path.join(WEB, 'data', 'conformal.json'))
     with open(os.path.join(WEB, 'data', 'results.html'), 'w') as f:
         f.write(results_html())
     # Same colormap as the Gradio app (OpenCV inferno), as a 256-entry RGB lookup table
@@ -151,6 +217,7 @@ def main():
     samples = os.path.join(WEB, 'samples')
     shutil.rmtree(samples, ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, 'assets', 'samples'), samples)
+    build_test_pool()
     print('web/ assets written')
 
 

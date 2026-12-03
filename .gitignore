@@ -32,3 +32,4 @@ build/
 web/model/
 web/data/
 web/samples/
+web/test/

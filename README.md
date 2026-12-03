@@ -121,6 +121,39 @@ rejects 100% and 92%. `plain` also has the best macro AUROC (0.961) and melanoma
 sensitivity at 90% specificity (0.701), so it is the safer model for a public demo.
 Better generative models (StyleGAN2-ADA, diffusion) are the planned fix for the GAN path.
 
+## 🛡️ v3: Conformal triage, a guarantee on missed cancers
+
+A top-1 label hides how unsure the model is. The deployed model's argmax finds only
+**53% of test melanomas**: a melanoma at 48% next to a nevus at 47% is reported as whichever
+is higher. v3 adds **class-conditional split conformal prediction**
+([`src/conformal.py`](src/conformal.py)). Each class *c* gets its own threshold *q<sub>c</sub>*,
+fitted only on validation images of class *c*. The prediction set is every class with
+1 − p<sub>c</sub>(x) ≤ q<sub>c</sub>, and it carries a finite-sample guarantee:
+
+> if a lesion's true class is *c*, then *c* is in its set with probability ≥ 1 − α<sub>c</sub>
+
+Because the guarantee holds per class, it can be stricter for the dangerous classes
+(α = 0.05 for mel/bcc/akiec, 0.10 for the benign ones). A marginal guarantee would let rare
+cancers be under-covered. **Triage rule:** an image is *low risk* only if its set holds no
+malignant or pre-malignant class; otherwise it is referred. Results on the held-out test split,
+with lesion-level bootstrap 95% CIs:
+
+| Deployed model (EfficientNet-B0, `plain`) | Melanomas referred | All malignant referred | Benign cleared |
+|---|---|---|---|
+| argmax label | 53.3% (mel recall) | | |
+| **conformal triage** (α 0.10 / 0.05) | **95.2%** [91.7, 98.2] | **97.2%** [95.1, 99.0] | **64.5%** [61.4, 67.8] |
+
+Averaged over 500 random re-draws of calibration and test halves, per-class coverage matches
+the targets (mel 0.952, akiec 0.961, bcc 0.957, nv 0.899 at a 0.90 target), as the theory
+predicts. The browser demo (`web/`) shows the set and the triage verdict for every image.
+`results/conformal/deployed/` has the full grid of α values, the triage trade-off curve and a
+selective-prediction curve.
+
+```bash
+python -m experiments.conformal_report --source deployed --name deployed
+python -m pytest tests/test_conformal.py   # coverage guarantee checked by simulation
+```
+
 ## 📊 Dataset
 
 **HAM10000** — "Human Against Machine with 10,000 training images"
