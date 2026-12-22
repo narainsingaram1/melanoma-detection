@@ -82,3 +82,32 @@ def bootstrap_ci(y_true: Sequence[int], probs: np.ndarray, groups: Optional[Sequ
     lo, hi = 100 * alpha / 2, 100 * (1 - alpha / 2)
     return {k: {'lo': float(np.nanpercentile(v, lo)), 'hi': float(np.nanpercentile(v, hi))}
             for k, v in samples.items()}
+
+
+# ---------------------------------------------------------------- prior-shift decision rule
+RANK_KEYS = ('macro_auroc', 'mel_auroc', 'mel_sens_at_90spec')
+TAU_GRID = np.round(np.arange(0.0, 1.51, 0.1), 2)
+
+
+def _softmax(z: np.ndarray) -> np.ndarray:
+    z = z - z.max(1, keepdims=True)
+    e = np.exp(z)
+    return e / e.sum(1, keepdims=True)
+
+
+def adjusted_metrics(y: np.ndarray, natural_logits: np.ndarray, log_prior: np.ndarray, tau: float) -> Dict:
+    """Ranking metrics from the natural-prior probabilities; decision metrics (argmax) after
+    subtracting tau * log(prior), the post-hoc logit adjustment of Menon et al. (2021).
+    tau = 0 is plain argmax; tau = 1 targets the class-balanced posterior."""
+    nat = compute_metrics(y, _softmax(natural_logits))
+    dec = compute_metrics(y, _softmax(natural_logits - tau * log_prior))
+    out = {**dec, **{k: nat[k] for k in RANK_KEYS}, 'tau': float(tau)}
+    for c in out['per_class']:
+        out['per_class'][c]['auroc'] = nat['per_class'][c].get('auroc', float('nan'))
+    return out
+
+
+def tune_tau(y_val: np.ndarray, natural_logits: np.ndarray, log_prior: np.ndarray) -> float:
+    """tau maximising validation balanced accuracy (ties -> smaller tau)."""
+    scores = [balanced_accuracy_score(y_val, (natural_logits - t * log_prior).argmax(1)) for t in TAU_GRID]
+    return float(TAU_GRID[int(np.argmax(scores))])

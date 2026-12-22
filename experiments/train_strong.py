@@ -46,7 +46,7 @@ from experiments.run_ablation import SPLIT_SEED, find_metadata, subsample  # noq
 from src.data_cache import IMAGENET_MEAN, IMAGENET_STD, build_image_cache  # noqa: E402
 from src.dataset import prepare_data  # noqa: E402
 from src.evaluate import plot_confusion_matrix  # noqa: E402
-from src.metrics import bootstrap_ci, compute_metrics  # noqa: E402
+from src.metrics import RANK_KEYS, adjusted_metrics, bootstrap_ci, compute_metrics, tune_tau  # noqa: E402
 from src.utils import CLASSES, get_device, set_seed  # noqa: E402
 
 ARCHS = {
@@ -213,7 +213,8 @@ def main(argv=None):
             (('train', train_df), ('val', val_df), ('test', test_df))}
     y_train = train_df['label_idx'].to_numpy()
     prior = np.bincount(y_train, minlength=len(CLASSES)) / len(y_train)
-    log_prior = torch.tensor(np.log(prior), dtype=torch.float32, device=device)
+    lp_np = np.log(prior)
+    log_prior = torch.tensor(lp_np, dtype=torch.float32, device=device)
 
     # Batches are read straight from the memory-mapped cache (sorted indices per batch for
     # locality). Holding the whole training set in RAM instead thrashes a 16 GB machine.
@@ -259,15 +260,21 @@ def main(argv=None):
             step += 1
 
         val_logits = predict_logits(ema.model, cache, rows['val'], device, tta=False)
-        vm = compute_metrics(val_df['label_idx'].to_numpy(), softmax_np(val_logits))
-        hist.append({'epoch': epoch + 1, 'train_loss': loss_sum / steps_per_epoch,
+        # Rank with natural-prior probabilities (raw logit-adjusted logits distort per-class
+        # rankings); decide with the validation-tuned prior correction tau.
+        nat = val_logits + lp_np
+        yv = val_df['label_idx'].to_numpy()
+        tau = tune_tau(yv, nat, lp_np)
+        vm = adjusted_metrics(yv, nat, lp_np, tau)
+        hist.append({'epoch': epoch + 1, 'train_loss': loss_sum / steps_per_epoch, 'tau': tau,
                      'val_balanced_accuracy': vm['balanced_accuracy'], 'val_macro_auroc': vm['macro_auroc'],
                      'val_mel_sens_at_90spec': vm['mel_sens_at_90spec'], 'sec': time.time() - t0})
         h = hist[-1]
         print(f"ep {epoch + 1}/{a.epochs} loss={h['train_loss']:.4f} val_bal_acc={h['val_balanced_accuracy']:.4f} "
-              f"val_auroc={h['val_macro_auroc']:.4f} val_mel@90={h['val_mel_sens_at_90spec']:.4f} ({h['sec']:.0f}s)",
-              flush=True)
-        # selection: balanced accuracy + macro AUROC (both threshold-free-ish, neither alone is stable on val)
+              f"(tau {tau:.1f}) val_auroc={h['val_macro_auroc']:.4f} val_mel@90={h['val_mel_sens_at_90spec']:.4f} "
+              f"({h['sec']:.0f}s)", flush=True)
+        torch.save(ema.model.state_dict(), os.path.join(a.out, 'last_ema.pth'))
+        # selection: balanced accuracy (at tuned tau) + natural macro AUROC
         score = vm['balanced_accuracy'] + vm['macro_auroc']
         if score > best[0]:
             best = (score, epoch + 1)
@@ -283,20 +290,26 @@ def main(argv=None):
                         'plain': predict_logits(ema.model, cache, rows[split], device, tta=False)}
 
     y_test = test_df['label_idx'].to_numpy()
-    test = {k: compute_metrics(y_test, softmax_np(v)) for k, v in preds['test'].items()}
-    ci = bootstrap_ci(y_test, softmax_np(preds['test']['tta']), groups=test_df['lesion_id'].to_numpy(),
+    tau = tune_tau(val_df['label_idx'].to_numpy(), preds['val']['tta'] + lp_np, lp_np)
+    test = {k: adjusted_metrics(y_test, v + lp_np, lp_np, tau) for k, v in preds['test'].items()}
+    les = test_df['lesion_id'].to_numpy()
+    ci = bootstrap_ci(y_test, softmax_np(preds['test']['tta'] + (1 - tau) * lp_np), groups=les,
                       n_boot=a.n_boot, seed=a.seed)
+    ci.update({k: v for k, v in bootstrap_ci(y_test, softmax_np(preds['test']['tta'] + lp_np), groups=les,
+                                             n_boot=a.n_boot, seed=a.seed).items() if k in RANK_KEYS})
     np.savez_compressed(os.path.join(a.out, 'predictions.npz'),
                         val_logits=preds['val']['tta'], val_y=val_df['label_idx'].to_numpy(),
                         val_image_id=val_df['image_id'].to_numpy(), val_lesion_id=val_df['lesion_id'].to_numpy(),
                         test_logits=preds['test']['tta'], test_logits_no_tta=preds['test']['plain'],
                         test_y=y_test, test_image_id=test_df['image_id'].to_numpy(),
-                        test_lesion_id=test_df['lesion_id'].to_numpy(), log_prior=np.log(prior))
-    plot_confusion_matrix(y_test, preds['test']['tta'].argmax(1), os.path.join(a.out, 'confusion_matrix.png'),
+                        test_lesion_id=test_df['lesion_id'].to_numpy(), log_prior=lp_np, tau=tau)
+    plot_confusion_matrix(y_test, (preds['test']['tta'] + (1 - tau) * lp_np).argmax(1), os.path.join(a.out, 'confusion_matrix.png'),
                           title=f'{a.arch} @ {a.res}px (TTA) - test')
     result = {'arch': a.arch, 'res': a.res, 'seed': a.seed, 'split_seed': SPLIT_SEED,
               'config': {k: v for k, v in vars(a).items()}, 'best_epoch': best[1],
               'logits': 'raw logits target the class-balanced posterior; add log_prior for the natural one',
+              'tau': tau, 'metrics_note': 'AUROC-type metrics from natural probabilities; argmax metrics after '
+                                          'subtracting tau*log_prior (tau tuned on validation)',
               'test_tta': test['tta'], 'test_no_tta': test['plain'], 'test_tta_ci95': ci,
               'history': hist, 'total_min': (time.time() - t_start) / 60}
     with open(os.path.join(a.out, 'metrics.json'), 'w') as f:
@@ -304,7 +317,7 @@ def main(argv=None):
     for k in ('plain', 'tta'):
         t = test[k]
         print(f"TEST[{k}] acc={t['accuracy']:.4f} bal_acc={t['balanced_accuracy']:.4f} macroF1={t['macro_f1']:.4f} "
-              f"AUROC={t['macro_auroc']:.4f} mel_auroc={t['mel_auroc']:.4f} mel@90={t['mel_sens_at_90spec']:.4f}",
+              f"(tau {tau:.1f}) AUROC={t['macro_auroc']:.4f} mel_auroc={t['mel_auroc']:.4f} mel@90={t['mel_sens_at_90spec']:.4f}",
               flush=True)
 
 
