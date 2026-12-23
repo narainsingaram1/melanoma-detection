@@ -1,0 +1,47 @@
+{
+ "classes": [
+  "akiec",
+  "bcc",
+  "bkl",
+  "df",
+  "mel",
+  "nv",
+  "vasc"
+ ],
+ "malignant": [
+  "mel",
+  "bcc",
+  "akiec"
+ ],
+ "alpha": 0.1,
+ "alpha_malignant": 0.05,
+ "thresholds": [
+  0.9624098396206342,
+  0.9473018818044878,
+  0.9010324093126968,
+  0.9067086354168628,
+  0.9787082722068906,
+  0.3808062380973305,
+  0.9934051647666248
+ ],
+ "test": {
+  "mel_sensitivity": 0.9700598802395209,
+  "malignant_sensitivity": 0.9827586206896551,
+  "benign_cleared": 0.6518151815181518,
+  "coverage": 0.9267643142476698
+ },
+ "elsewhere": {
+  "bcn": {
+   "mel_sensitivity": 0.8518518518518519,
+   "malignant_sensitivity": 0.9154375614552606,
+   "benign_cleared": 0.6174734356552538,
+   "coverage": 0.8513948497854077
+  },
+  "external": {
+   "mel_sensitivity": 0.9039855072463768,
+   "malignant_sensitivity": 0.9039855072463768,
+   "benign_cleared": 0.6065504040833688,
+   "coverage": 0.8773682397519807
+  }
+ }
+}

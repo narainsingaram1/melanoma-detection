@@ -1,5 +1,116 @@
-<p><strong>Data leakage fixed:</strong> the original image-level split had <strong>543 of 1503 test images (36.1%)</strong> sharing a lesion with training. All numbers below use a lesion-level split with 0 overlap.</p>
-<h2>Imbalance-strategy ablation</h2>
+<h2>Current model</h2>
+<p>ConvNeXt-Nano (15M parameters) taught by three larger models, compared with this site's previous EfficientNet-B0 on the same 1,502 HAM10000 test images. Neither model trained on these lesions. Brackets: 95% lesion-level bootstrap intervals.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Current model</th>
+<th>Previous model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Melanoma AUROC</td>
+<td>0.951 [0.932, 0.968]</td>
+<td>0.912 [0.885, 0.936]</td>
+</tr>
+<tr>
+<td>Macro AUROC</td>
+<td>0.983 [0.978, 0.988]</td>
+<td>0.961 [0.952, 0.969]</td>
+</tr>
+<tr>
+<td>Melanoma sensitivity at 90% specificity</td>
+<td>0.820 [0.739, 0.903]</td>
+<td>0.731 [0.619, 0.824]</td>
+</tr>
+<tr>
+<td>Accuracy of the top class</td>
+<td>87.9%</td>
+<td>82.6%</td>
+</tr>
+<tr>
+<td>Balanced accuracy of the top class</td>
+<td>77.6%</td>
+<td>71.0%</td>
+</tr>
+<tr>
+<td>Melanomas flagged by triage</td>
+<td>97.0%</td>
+<td>95.2%</td>
+</tr>
+<tr>
+<td>Benign lesions cleared by triage</td>
+<td>65.2%</td>
+<td>64.5%</td>
+</tr>
+<tr>
+<td>Calibration error of the probabilities</td>
+<td>0.032</td>
+<td>0.020</td>
+</tr>
+</tbody>
+</table>
+<h2>Photos from other sources</h2>
+<p>The same settings, applied to images from elsewhere. Performance drops, which is why the triage text quotes these numbers too.</p>
+<table>
+<thead>
+<tr>
+<th>Test set</th>
+<th>Images</th>
+<th>Melanoma AUROC</th>
+<th>Melanomas flagged</th>
+<th>Benign cleared</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HAM10000 (Vienna, Queensland)</td>
+<td>1,502</td>
+<td>0.951</td>
+<td>97.0%</td>
+<td>65.2%</td>
+</tr>
+<tr>
+<td>BCN20000 (Barcelona)</td>
+<td>1,864</td>
+<td>0.887</td>
+<td>85.2%</td>
+<td>61.7%</td>
+</tr>
+<tr>
+<td>Other ISIC 2019 images (never trained on)</td>
+<td>2,903</td>
+<td>0.876</td>
+<td>90.4%</td>
+<td>60.7%</td>
+</tr>
+</tbody>
+</table>
+<p>Training the same small model without teachers scored lower on validation (1.681 vs 1.717; balanced accuracy plus macro AUROC, one run each).</p>
+<h2>Rejecting pictures that are not lesions</h2>
+<ul>
+<li>HAM10000 test lesions (wrongly): 1.3% rejected</li>
+<li>Barcelona test lesions (wrongly): 3.4% rejected</li>
+<li>other ISIC lesions (wrongly): 3.4% rejected</li>
+<li>uniform noise: 100.0% rejected</li>
+<li>solid color: 96.7% rejected</li>
+<li>gradient: 100.0% rejected</li>
+<li>checkerboard: 100.0% rejected</li>
+<li>natural photos: 89.2% rejected</li>
+</ul>
+<p>HAM10000 test lesions wrongly rejected, by type: akiec 0 of 52, bcc 1 of 71, bkl 6 of 167, df 3 of 20, mel 0 of 167, nv 2 of 1004, vasc 7 of 21. Rare types are turned away more often. Triage figures above are computed before this check.</p>
+<p>The check was adjusted after a first version let the four generated patterns above through, so those rates are optimistic. On new kinds of pictures it had not been adjusted for:</p>
+<ul>
+<li>gauss noise dim: 97.5% rejected</li>
+<li>coarse noise: 100.0% rejected</li>
+<li>stripes: 100.0% rejected</li>
+<li>text page: 45.0% rejected</li>
+<li>shapes: 35.0% rejected</li>
+<li>skin tone plain: 100.0% rejected</li>
+<li>skin tone soft noise: 75.0% rejected</li>
+</ul>
+<h2>Earlier experiment: imbalance strategies (EfficientNet-B0)</h2>
 <p>Mean ± sample std across training seeds; split seed fixed at 42.</p>
 <table>
 <thead>
@@ -219,9 +330,5 @@
 </tr>
 </tbody>
 </table>
-<h2>Deployed model</h2>
-<ul>
-<li><strong>Model:</strong> EfficientNet-B0, <code>plain</code> variant, seed 0</li>
-<li><strong>Calibration:</strong> temperature scaling (T = 1.49), expected calibration error 0.060 → 0.020</li>
-<li><strong>Out-of-distribution rejection</strong> (Mahalanobis on penultimate features): rejects uniform noise 100%, solid color 100%, gradient 100%, checkerboard 100%, natural photos 92%; wrongly rejects 2.7% of real test lesions</li>
-</ul>
+<h2>Data leakage fixed</h2>
+<p>The first version's image-level split had 543 of 1503 test images (36.1%) sharing a lesion with training. All numbers here use lesion-level splits with no overlap.</p>
