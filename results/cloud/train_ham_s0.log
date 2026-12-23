@@ -1,0 +1,19 @@
+convnext_tiny_288_ham_s0: 6981 training images from ['ham'], 218 steps/epoch, Tesla T4
+convnext_tiny_288_ham_s0 ep 1/15 loss=1.0772 ham_val[bal=0.6451 auroc=0.9517 mel@90=0.7457] (84s)
+convnext_tiny_288_ham_s0 ep 2/15 loss=0.9027 ham_val[bal=0.7557 auroc=0.9678 mel@90=0.7514] (64s)
+convnext_tiny_288_ham_s0 ep 3/15 loss=0.8150 ham_val[bal=0.7696 auroc=0.9714 mel@90=0.7630] (66s)
+convnext_tiny_288_ham_s0 ep 4/15 loss=0.7815 ham_val[bal=0.7393 auroc=0.9716 mel@90=0.7803] (70s)
+convnext_tiny_288_ham_s0 ep 5/15 loss=0.7462 ham_val[bal=0.7485 auroc=0.9663 mel@90=0.7457] (71s)
+convnext_tiny_288_ham_s0 ep 6/15 loss=0.7057 ham_val[bal=0.7643 auroc=0.9653 mel@90=0.7399] (71s)
+convnext_tiny_288_ham_s0 ep 7/15 loss=0.6987 ham_val[bal=0.7498 auroc=0.9621 mel@90=0.7341] (71s)
+convnext_tiny_288_ham_s0 ep 8/15 loss=0.6785 ham_val[bal=0.7536 auroc=0.9615 mel@90=0.7572] (71s)
+convnext_tiny_288_ham_s0 ep 9/15 loss=0.6609 ham_val[bal=0.7438 auroc=0.9586 mel@90=0.7746] (71s)
+convnext_tiny_288_ham_s0 ep 10/15 loss=0.6339 ham_val[bal=0.7621 auroc=0.9582 mel@90=0.7572] (71s)
+convnext_tiny_288_ham_s0 ep 11/15 loss=0.6475 ham_val[bal=0.7628 auroc=0.9567 mel@90=0.7457] (71s)
+convnext_tiny_288_ham_s0 ep 12/15 loss=0.6253 ham_val[bal=0.7664 auroc=0.9548 mel@90=0.7457] (71s)
+convnext_tiny_288_ham_s0 ep 13/15 loss=0.6083 ham_val[bal=0.7625 auroc=0.9538 mel@90=0.7341] (71s)
+convnext_tiny_288_ham_s0 ep 14/15 loss=0.6104 ham_val[bal=0.7604 auroc=0.9538 mel@90=0.7341] (71s)
+convnext_tiny_288_ham_s0 ep 15/15 loss=0.6090 ham_val[bal=0.7597 auroc=0.9539 mel@90=0.7341] (71s)
+convnext_tiny_288_ham_s0 ham_test: bal=0.7985 auroc=0.9738 mel@90=0.7665
+convnext_tiny_288_ham_s0 bcn_test: bal=0.4711 auroc=0.8497 mel@90=0.4420
+convnext_tiny_288_ham_s0 external melanoma AUROC=0.8262

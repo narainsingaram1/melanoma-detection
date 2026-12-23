@@ -1,0 +1,416 @@
+{
+ "ham_test": {
+  "point": {
+   "ham": {
+    "mel_auroc": 0.9351260026762954,
+    "mel_sens_at_90spec": 0.7784431137724551,
+    "mel_caught_at_val95": 0.9840319361277444,
+    "others_cleared_at_val95": 0.6546816479400749,
+    "balanced_accuracy": 0.7869948225978171,
+    "macro_auroc": 0.9743681434063651
+   },
+   "hambcn": {
+    "mel_auroc": 0.9317006436565073,
+    "mel_sens_at_90spec": 0.7704590818363274,
+    "mel_caught_at_val95": 0.9860279441117764,
+    "others_cleared_at_val95": 0.618227215980025,
+    "balanced_accuracy": 0.8064172818820321,
+    "macro_auroc": 0.9751090218904964
+   },
+   "ham_ens": {
+    "mel_auroc": 0.939940344031039,
+    "mel_sens_at_90spec": 0.8023952095808383,
+    "mel_caught_at_val95": 0.9820359281437125,
+    "others_cleared_at_val95": 0.648689138576779,
+    "balanced_accuracy": 0.808071674886645,
+    "macro_auroc": 0.977489630501173
+   },
+   "hambcn_ens": {
+    "mel_auroc": 0.9413039090358608,
+    "mel_sens_at_90spec": 0.7904191616766467,
+    "mel_caught_at_val95": 0.9940119760479041,
+    "others_cleared_at_val95": 0.6217228464419475,
+    "balanced_accuracy": 0.8306990077446704,
+    "macro_auroc": 0.9793764791480334
+   },
+   "deployed": {
+    "mel_auroc": 0.9122249882257957,
+    "mel_sens_at_90spec": 0.7305389221556886,
+    "mel_caught_at_val95": 0.9221556886227545,
+    "others_cleared_at_val95": 0.6913857677902622,
+    "balanced_accuracy": 0.7097258496170037,
+    "macro_auroc": 0.9611371134042823
+   }
+  },
+  "diff": {
+   "hambcn - ham": {
+    "mel_auroc": [
+     -0.0034,
+     -0.0115,
+     0.0049
+    ],
+    "mel_sens_at_90spec": [
+     -0.008,
+     -0.04,
+     0.0331
+    ],
+    "mel_caught_at_val95": [
+     0.002,
+     -0.0069,
+     0.0107
+    ],
+    "others_cleared_at_val95": [
+     -0.0365,
+     -0.0511,
+     -0.0219
+    ],
+    "balanced_accuracy": [
+     0.0194,
+     -0.0102,
+     0.0486
+    ],
+    "macro_auroc": [
+     0.0007,
+     -0.0017,
+     0.0034
+    ]
+   },
+   "hambcn_ens - ham_ens": {
+    "mel_auroc": [
+     0.0014,
+     -0.0073,
+     0.0101
+    ],
+    "mel_sens_at_90spec": [
+     -0.012,
+     -0.0567,
+     0.0527
+    ],
+    "mel_caught_at_val95": [
+     0.012,
+     0.0,
+     0.0306
+    ],
+    "others_cleared_at_val95": [
+     -0.027,
+     -0.0447,
+     -0.0084
+    ],
+    "balanced_accuracy": [
+     0.0226,
+     -0.0153,
+     0.0665
+    ],
+    "macro_auroc": [
+     0.0019,
+     -0.0004,
+     0.0042
+    ]
+   },
+   "ham - deployed": {
+    "mel_auroc": [
+     0.0229,
+     0.0067,
+     0.0411
+    ],
+    "mel_sens_at_90spec": [
+     0.0479,
+     -0.0319,
+     0.136
+    ],
+    "mel_caught_at_val95": [
+     0.0619,
+     0.0223,
+     0.1084
+    ],
+    "others_cleared_at_val95": [
+     -0.0367,
+     -0.0585,
+     -0.0123
+    ],
+    "balanced_accuracy": [
+     0.0773,
+     0.0214,
+     0.1372
+    ],
+    "macro_auroc": [
+     0.0132,
+     0.0071,
+     0.0203
+    ]
+   },
+   "hambcn - deployed": {
+    "mel_auroc": [
+     0.0195,
+     0.0007,
+     0.0403
+    ],
+    "mel_sens_at_90spec": [
+     0.0399,
+     -0.0369,
+     0.1366
+    ],
+    "mel_caught_at_val95": [
+     0.0639,
+     0.0237,
+     0.1097
+    ],
+    "others_cleared_at_val95": [
+     -0.0732,
+     -0.0959,
+     -0.0498
+    ],
+    "balanced_accuracy": [
+     0.0967,
+     0.0466,
+     0.1482
+    ],
+    "macro_auroc": [
+     0.014,
+     0.0074,
+     0.0216
+    ]
+   },
+   "ham_ens - deployed": {
+    "mel_auroc": [
+     0.0277,
+     0.0111,
+     0.046
+    ],
+    "mel_sens_at_90spec": [
+     0.0719,
+     -0.0147,
+     0.1475
+    ],
+    "mel_caught_at_val95": [
+     0.0599,
+     0.0199,
+     0.1075
+    ],
+    "others_cleared_at_val95": [
+     -0.0427,
+     -0.0674,
+     -0.0155
+    ],
+    "balanced_accuracy": [
+     0.0983,
+     0.0441,
+     0.1556
+    ],
+    "macro_auroc": [
+     0.0164,
+     0.0102,
+     0.0231
+    ]
+   },
+   "hambcn_ens - deployed": {
+    "mel_auroc": [
+     0.0291,
+     0.0104,
+     0.05
+    ],
+    "mel_sens_at_90spec": [
+     0.0599,
+     -0.0251,
+     0.1685
+    ],
+    "mel_caught_at_val95": [
+     0.0719,
+     0.031,
+     0.1193
+    ],
+    "others_cleared_at_val95": [
+     -0.0697,
+     -0.0947,
+     -0.0438
+    ],
+    "balanced_accuracy": [
+     0.121,
+     0.0654,
+     0.1802
+    ],
+    "macro_auroc": [
+     0.0182,
+     0.0117,
+     0.0256
+    ]
+   }
+  }
+ },
+ "bcn_test": {
+  "point": {
+   "ham": {
+    "mel_auroc": 0.7918056507501333,
+    "mel_sens_at_90spec": 0.4510288065843622,
+    "mel_caught_at_val95": 0.9621399176954734,
+    "others_cleared_at_val95": 0.3052318939913183,
+    "balanced_accuracy": 0.5098565787089586,
+    "macro_auroc": 0.8486762698701545
+   },
+   "hambcn": {
+    "mel_auroc": 0.8665414329110925,
+    "mel_sens_at_90spec": 0.5934156378600822,
+    "mel_caught_at_val95": 0.9522633744855967,
+    "others_cleared_at_val95": 0.4816084075851039,
+    "balanced_accuracy": 0.627347670647957,
+    "macro_auroc": 0.9177513156550495
+   },
+   "ham_ens": {
+    "mel_auroc": 0.8029108386430752,
+    "mel_sens_at_90spec": 0.4617283950617284,
+    "mel_caught_at_val95": 0.9481481481481482,
+    "others_cleared_at_val95": 0.36120630568882794,
+    "balanced_accuracy": 0.5366023572998048,
+    "macro_auroc": 0.8579992265099844
+   },
+   "hambcn_ens": {
+    "mel_auroc": 0.8758713477013683,
+    "mel_sens_at_90spec": 0.6172839506172839,
+    "mel_caught_at_val95": 0.9530864197530864,
+    "others_cleared_at_val95": 0.5236463331048663,
+    "balanced_accuracy": 0.6530115945059451,
+    "macro_auroc": 0.9288020926949875
+   }
+  },
+  "diff": {
+   "hambcn - ham": {
+    "mel_auroc": [
+     0.0747,
+     0.0446,
+     0.1065
+    ],
+    "mel_sens_at_90spec": [
+     0.1424,
+     0.0601,
+     0.2327
+    ],
+    "mel_caught_at_val95": [
+     -0.0099,
+     -0.0465,
+     0.0204
+    ],
+    "others_cleared_at_val95": [
+     0.1764,
+     0.1447,
+     0.2064
+    ],
+    "balanced_accuracy": [
+     0.1175,
+     0.0772,
+     0.188
+    ],
+    "macro_auroc": [
+     0.0691,
+     0.0439,
+     0.0866
+    ]
+   },
+   "hambcn_ens - ham_ens": {
+    "mel_auroc": [
+     0.073,
+     0.0435,
+     0.1039
+    ],
+    "mel_sens_at_90spec": [
+     0.1556,
+     0.0523,
+     0.2599
+    ],
+    "mel_caught_at_val95": [
+     0.0049,
+     -0.0348,
+     0.0413
+    ],
+    "others_cleared_at_val95": [
+     0.1624,
+     0.1253,
+     0.1978
+    ],
+    "balanced_accuracy": [
+     0.1164,
+     0.0681,
+     0.2176
+    ],
+    "macro_auroc": [
+     0.0708,
+     0.0433,
+     0.09
+    ]
+   }
+  }
+ },
+ "external": {
+  "point": {
+   "ham": {
+    "mel_auroc": 0.8038140826084902,
+    "mel_sens_at_90spec": 0.48188405797101447,
+    "mel_caught_at_val95": 0.8472222222222222,
+    "others_cleared_at_val95": 0.5567843470863463
+   },
+   "hambcn": {
+    "mel_auroc": 0.8436293426376277,
+    "mel_sens_at_90spec": 0.5688405797101449,
+    "mel_caught_at_val95": 0.8882850241545893,
+    "others_cleared_at_val95": 0.5705373599886573
+   },
+   "ham_ens": {
+    "mel_auroc": 0.8138835463170158,
+    "mel_sens_at_90spec": 0.5018115942028986,
+    "mel_caught_at_val95": 0.8514492753623188,
+    "others_cleared_at_val95": 0.5699702254359846
+   },
+   "hambcn_ens": {
+    "mel_auroc": 0.8578950369562135,
+    "mel_sens_at_90spec": 0.6105072463768116,
+    "mel_caught_at_val95": 0.9094202898550725,
+    "others_cleared_at_val95": 0.5797532964695874
+   }
+  },
+  "diff": {
+   "hambcn - ham": {
+    "mel_auroc": [
+     0.0398,
+     0.0289,
+     0.0504
+    ],
+    "mel_sens_at_90spec": [
+     0.087,
+     0.0621,
+     0.1202
+    ],
+    "mel_caught_at_val95": [
+     0.0411,
+     0.0198,
+     0.0628
+    ],
+    "others_cleared_at_val95": [
+     0.0138,
+     -0.0013,
+     0.0285
+    ]
+   },
+   "hambcn_ens - ham_ens": {
+    "mel_auroc": [
+     0.044,
+     0.0325,
+     0.0549
+    ],
+    "mel_sens_at_90spec": [
+     0.1087,
+     0.0748,
+     0.1626
+    ],
+    "mel_caught_at_val95": [
+     0.058,
+     0.03,
+     0.085
+    ],
+    "others_cleared_at_val95": [
+     0.0098,
+     -0.0106,
+     0.029
+    ]
+   }
+  }
+ }
+}

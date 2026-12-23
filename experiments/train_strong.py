@@ -131,8 +131,8 @@ def augment(x_uint8, gen):
     return (x - MEAN.to(dev)) / STD.to(dev)
 
 
-def mix(x, y_soft, gen):
-    """CutMix or MixUp (50/50) with a permuted batch."""
+def mix_inputs(x, gen):
+    """CutMix or MixUp (50/50) with a permuted batch. Returns mixed x, weight of the original label, permutation."""
     n = x.shape[0]
     perm = torch.randperm(n, generator=gen).to(x.device)
     if torch.rand(1, generator=gen).item() < 0.5:
@@ -148,6 +148,11 @@ def mix(x, y_soft, gen):
         x = x.clone()
         x[:, :, y0:y1, x0:x1] = x[perm][:, :, y0:y1, x0:x1]
         lam = 1 - (y1 - y0) * (x1 - x0) / (H * W)
+    return x, lam, perm
+
+
+def mix(x, y_soft, gen):
+    x, lam, perm = mix_inputs(x, gen)
     return x, lam * y_soft + (1 - lam) * y_soft[perm]
 
 

@@ -1,0 +1,171 @@
+{
+ "temperature": 0.7585118112983416,
+ "ood_distance_limit": 3725.1745204279478,
+ "ood_strength_floor": 1.0137271753088688,
+ "ood_rejection": {
+  "HAM10000 test lesions (wrongly)": 0.012649800266311585,
+  "Barcelona test lesions (wrongly)": 0.03379828326180258,
+  "other ISIC lesions (wrongly)": 0.03444712366517396,
+  "uniform_noise": 1.0,
+  "solid_color": 0.9666666666666667,
+  "gradient": 1.0,
+  "checkerboard": 1.0,
+  "natural_photos": 0.892
+ },
+ "triage": {
+  "ham_test": {
+   "n": 1502,
+   "coverage": 0.9267643142476698,
+   "coverage_per_class": {
+    "akiec": 0.9807692307692307,
+    "bcc": 0.9859154929577465,
+    "bkl": 0.9161676646706587,
+    "df": 0.85,
+    "mel": 0.9700598802395209,
+    "nv": 0.9143426294820717,
+    "vasc": 1.0
+   },
+   "mean_set_size": 1.5286284953395473,
+   "set_size_hist": {
+    "1": 944,
+    "2": 397,
+    "3": 103,
+    "4": 42,
+    "5": 15,
+    "6": 1
+   },
+   "singleton_rate": 0.6284953395472703,
+   "singleton_accuracy": 0.951271186440678,
+   "argmax_accuracy": 0.8794940079893475,
+   "malignant_sensitivity": 0.9827586206896551,
+   "mel_sensitivity": 0.9700598802395209,
+   "benign_cleared": 0.6518151815181518,
+   "referral_rate": 0.47070572569906793,
+   "missed_malignant": 5,
+   "missed_by_class": {
+    "akiec": 0,
+    "bcc": 0,
+    "mel": 5
+   }
+  },
+  "bcn_test": {
+   "n": 1864,
+   "coverage": 0.8513948497854077,
+   "coverage_per_class": {
+    "akiec": 0.8342245989304813,
+    "bcc": 0.9035294117647059,
+    "bkl": 0.7743589743589744,
+    "df": 0.4666666666666667,
+    "mel": 0.8444444444444444,
+    "nv": 0.85553772070626,
+    "vasc": 1.0
+   },
+   "mean_set_size": 2.14431330472103,
+   "set_size_hist": {
+    "1": 619,
+    "2": 660,
+    "3": 327,
+    "4": 217,
+    "5": 37,
+    "6": 4
+   },
+   "singleton_rate": 0.3320815450643777,
+   "singleton_accuracy": 0.8352180936995154,
+   "argmax_accuracy": 0.6968884120171673,
+   "malignant_sensitivity": 0.9154375614552606,
+   "mel_sensitivity": 0.8518518518518519,
+   "benign_cleared": 0.6174734356552538,
+   "referral_rate": 0.6732832618025751,
+   "missed_malignant": 86,
+   "missed_by_class": {
+    "akiec": 11,
+    "bcc": 15,
+    "mel": 60
+   }
+  },
+  "external": {
+   "n": 2903,
+   "coverage": 0.8773682397519807,
+   "coverage_per_class": {
+    "bkl": 0.7131782945736435,
+    "mel": 0.8913043478260869,
+    "nv": 0.9058044806517311
+   },
+   "mean_set_size": 1.7120220461591458,
+   "set_size_hist": {
+    "1": 1511,
+    "2": 916,
+    "3": 317,
+    "4": 123,
+    "5": 32,
+    "6": 4
+   },
+   "singleton_rate": 0.5204960385807785,
+   "singleton_accuracy": 0.9066843150231635,
+   "argmax_accuracy": 0.7719600413365484,
+   "malignant_sensitivity": 0.9039855072463768,
+   "mel_sensitivity": 0.9039855072463768,
+   "benign_cleared": 0.6065504040833688,
+   "referral_rate": 0.49052704099207717,
+   "missed_malignant": 53,
+   "missed_by_class": {
+    "akiec": 0,
+    "bcc": 0,
+    "mel": 53
+   }
+  },
+  "ece": {
+   "ham_test": 0.031814726922597875,
+   "bcn_test": 0.1159265873873005,
+   "external": 0.10117271436541776
+  },
+  "ham_test_metrics": {
+   "accuracy": 0.8794940079893475,
+   "balanced_accuracy": 0.7755562058641984,
+   "macro_f1": 0.7984592120429326,
+   "mel_recall": 0.718562874251497,
+   "macro_auroc": 0.9833435946694111,
+   "mel_auroc": 0.9508219516024131,
+   "mel_sens_at_90spec": 0.8203592814371258
+  },
+  "wrongly_rejected": {
+   "akiec": [
+    0,
+    52
+   ],
+   "bcc": [
+    1,
+    71
+   ],
+   "bkl": [
+    6,
+    167
+   ],
+   "df": [
+    3,
+    20
+   ],
+   "mel": [
+    0,
+    167
+   ],
+   "nv": [
+    2,
+    1004
+   ],
+   "vasc": [
+    7,
+    21
+   ]
+  }
+ },
+ "thresholds": [
+  0.9624098396206342,
+  0.9473018818044878,
+  0.9010324093126968,
+  0.9067086354168628,
+  0.9787082722068906,
+  0.3808062380973305,
+  0.9934051647666248
+ ]
+}

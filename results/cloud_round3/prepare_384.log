@@ -1,0 +1,18 @@
+Data split (lesion-level): Train=6981, Val=1532, Test=1502 images
+cached 5000/25331 (27s)
+cached 10000/25331 (72s)
+cached 15000/25331 (175s)
+cached 20000/25331 (270s)
+cached 25000/25331 (357s)
+black frame cropped: {'bcn_test': 0.169, 'bcn_train': 0.155, 'bcn_val': 0.144, 'external': 0.004, 'ham_test': 0.0, 'ham_train': 0.0, 'ham_val': 0.0}
+ham_train: 1 near-duplicates of held-out images, dropped 0
+bcn_train: 5 near-duplicates of held-out images, dropped 5
+label_idx    0     1    2   3     4     5   6
+split                                        
+bcn_test   187   425  195  15   405   623  14
+bcn_train  863  2080  817  93  2206  3168  83
+bcn_val    118   304  126  16   246   415  14
+external     0     0  387   0   552  1964   0
+ham_test    52    71  167  20   167  1004  21
+ham_train  222   361  772  71   773  4683  99
+ham_val     53    82  160  24   173  1018  22

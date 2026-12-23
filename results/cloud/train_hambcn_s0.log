@@ -1,0 +1,19 @@
+convnext_tiny_288_hambcn_s0: 16286 training images from ['ham', 'bcn'], 508 steps/epoch, Tesla T4
+convnext_tiny_288_hambcn_s0 ep 1/15 loss=1.2172 ham_val[bal=0.6787 auroc=0.9600 mel@90=0.7168] bcn_val[bal=0.5847 auroc=0.8822 mel@90=0.4593] (171s)
+convnext_tiny_288_hambcn_s0 ep 2/15 loss=1.0265 ham_val[bal=0.7661 auroc=0.9683 mel@90=0.7688] bcn_val[bal=0.6527 auroc=0.9076 mel@90=0.5285] (145s)
+convnext_tiny_288_hambcn_s0 ep 3/15 loss=0.9377 ham_val[bal=0.7497 auroc=0.9690 mel@90=0.7861] bcn_val[bal=0.6341 auroc=0.9053 mel@90=0.5650] (143s)
+convnext_tiny_288_hambcn_s0 ep 4/15 loss=0.8636 ham_val[bal=0.7504 auroc=0.9734 mel@90=0.8035] bcn_val[bal=0.6530 auroc=0.9106 mel@90=0.5772] (143s)
+convnext_tiny_288_hambcn_s0 ep 5/15 loss=0.8205 ham_val[bal=0.7535 auroc=0.9707 mel@90=0.7919] bcn_val[bal=0.6462 auroc=0.9086 mel@90=0.5488] (143s)
+convnext_tiny_288_hambcn_s0 ep 6/15 loss=0.7804 ham_val[bal=0.7566 auroc=0.9739 mel@90=0.7803] bcn_val[bal=0.6483 auroc=0.8973 mel@90=0.5528] (143s)
+convnext_tiny_288_hambcn_s0 ep 7/15 loss=0.7427 ham_val[bal=0.7461 auroc=0.9704 mel@90=0.7977] bcn_val[bal=0.6236 auroc=0.8891 mel@90=0.5528] (143s)
+convnext_tiny_288_hambcn_s0 ep 8/15 loss=0.7219 ham_val[bal=0.7543 auroc=0.9673 mel@90=0.7977] bcn_val[bal=0.6257 auroc=0.8874 mel@90=0.5407] (143s)
+convnext_tiny_288_hambcn_s0 ep 9/15 loss=0.6805 ham_val[bal=0.7654 auroc=0.9632 mel@90=0.7746] bcn_val[bal=0.6193 auroc=0.8885 mel@90=0.5285] (142s)
+convnext_tiny_288_hambcn_s0 ep 10/15 loss=0.6610 ham_val[bal=0.7860 auroc=0.9601 mel@90=0.7688] bcn_val[bal=0.6257 auroc=0.8846 mel@90=0.5244] (144s)
+convnext_tiny_288_hambcn_s0 ep 11/15 loss=0.6705 ham_val[bal=0.7864 auroc=0.9563 mel@90=0.7514] bcn_val[bal=0.6327 auroc=0.8824 mel@90=0.5325] (145s)
+convnext_tiny_288_hambcn_s0 ep 12/15 loss=0.6584 ham_val[bal=0.7951 auroc=0.9545 mel@90=0.7746] bcn_val[bal=0.6305 auroc=0.8817 mel@90=0.5528] (144s)
+convnext_tiny_288_hambcn_s0 ep 13/15 loss=0.6224 ham_val[bal=0.7890 auroc=0.9532 mel@90=0.7861] bcn_val[bal=0.6362 auroc=0.8820 mel@90=0.5325] (143s)
+convnext_tiny_288_hambcn_s0 ep 14/15 loss=0.6255 ham_val[bal=0.7853 auroc=0.9523 mel@90=0.7803] bcn_val[bal=0.6406 auroc=0.8827 mel@90=0.5366] (143s)
+convnext_tiny_288_hambcn_s0 ep 15/15 loss=0.6424 ham_val[bal=0.7862 auroc=0.9516 mel@90=0.7803] bcn_val[bal=0.6393 auroc=0.8825 mel@90=0.5488] (143s)
+convnext_tiny_288_hambcn_s0 ham_test: bal=0.7687 auroc=0.9705 mel@90=0.7365
+convnext_tiny_288_hambcn_s0 bcn_test: bal=0.6342 auroc=0.9231 mel@90=0.5753
+convnext_tiny_288_hambcn_s0 external melanoma AUROC=0.8400

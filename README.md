@@ -2,12 +2,59 @@
 
 [![CI](https://github.com/narainsingaram1/melanoma-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/narainsingaram1/melanoma-detection/actions/workflows/ci.yml)
 
-**[▶ Live demo](https://narainsingaram1.github.io/melanoma-detection/)**: upload a dermoscopy image and get calibrated class probabilities and a Grad-CAM map. The model runs in your browser, so images never leave your device.
+**[▶ Live demo](https://narainsingaram1.github.io/melanoma-detection/)**: upload a dermoscopy image and get calibrated class probabilities, a "refer to a dermatologist" check and a Grad-CAM map. The model runs in your browser, so images never leave your device.
 
-A complete deep learning pipeline for skin cancer classification using the **HAM10000** dataset, featuring a custom CNN baseline, transfer learning with EfficientNet-B0, GAN-based synthetic data augmentation for rare class balancing, and Grad-CAM explainability.
+Classifies dermoscopy photos into seven skin-lesion types. The current model is a 15M-parameter ConvNeXt-Nano trained on two datasets and taught by three larger models. The project began as a study of GAN-based class balancing on **HAM10000**; that work is kept below as v1 to v3.
+
+## 🏆 Current model (v4)
+
+Same 1,502 HAM10000 test images for both models, no lesion shared with training, 95% lesion-level bootstrap intervals in brackets:
+
+| | Current: ConvNeXt-Nano, distilled | Previous: EfficientNet-B0 |
+|---|---|---|
+| Melanoma AUROC | **0.951** [0.932, 0.968] | 0.912 [0.885, 0.936] |
+| Macro AUROC | **0.983** [0.978, 0.988] | 0.961 [0.952, 0.969] |
+| Melanoma sensitivity at 90% specificity | 0.820 [0.739, 0.903] | 0.731 [0.619, 0.824] |
+| Accuracy of the top class | **87.9%** | 82.6% |
+| Balanced accuracy of the top class | **77.6%** | 71.0% |
+| Melanomas flagged by triage | **97.0%** | 95.2% |
+| Benign lesions cleared by triage | 65.2% | 64.5% |
+| Calibration error (lower is better) | 0.032 | **0.020** |
+
+The sensitivity gain is not statistically clear (paired difference 0.090, interval -0.005 to 0.194).
+
+**On photos from elsewhere it is weaker**, with the same settings:
+
+| Test set | Images | Melanoma AUROC | Melanomas flagged | Benign cleared |
+|---|---|---|---|---|
+| HAM10000 | 1,502 | 0.951 | 97.0% | 65.2% |
+| BCN20000 (Barcelona; other lesions were used in training) | 1,864 | 0.887 | 85.2% | 61.7% |
+| Other ISIC 2019 images (never trained on) | 2,903 | 0.876 | 90.4% | 60.7% |
+
+**How it was built**
+
+1. **More data:** 16,286 training images from HAM10000 and BCN20000, split by lesion, with near-duplicates of held-out images removed. The loss is adjusted for each source's class mix ([`src/multi_site.py`](src/multi_site.py)).
+2. **Three teachers:** ConvNeXt-Base at 384 px and DINOv2-Base at 280 and 378 px, chosen on validation data.
+3. **Distillation:** the small model learns from the teachers' averaged predictions. On HAM10000 it matches a combination of seven large models (melanoma AUROC 0.951 vs 0.949). On the other two sets the seven are better on some measures. With one training run each, the distilled model scored higher on validation than the same model without teachers (1.717 vs 1.681, balanced accuracy plus macro AUROC).
+4. **Safety settings:** temperature scaling and conformal thresholds are fitted on HAM10000 validation images.
+
+**Known limits:** the check for non-skin pictures catches 89% of ordinary photos but only 45% of text pages and 35% of drawings with coloured shapes. It also wrongly rejects 19 of the 1,502 test lesions, including 7 of 21 vascular lesions (no melanomas). Test sets were looked at in several rounds of this project, so treat small differences with caution.
+
+```bash
+pip install timm onnx onnxruntime markdown
+python -m scripts.build_kaggle --user <kaggle-username>        # training jobs (free Kaggle GPUs)
+python -m experiments.pick_round                                # choose models on validation data only
+python -m experiments.small_test                                # test results -> results/cloud_distil/small_test.json
+python -m scripts.build_kaggle_web --user <kaggle-username>    # features and prepared test photos
+python -m scripts.build_web_next                                # website model, settings and Results page
+python -m http.server 8766 --directory web_next                 # local preview
+```
+
+Image data and weights are not in this repository. The trained browser model is served from the `gh-pages` branch. Training data: HAM10000 (Tschandl et al., 2018) and BCN20000 (Combalia et al., 2019), both CC BY-NC 4.0, so non-commercial use only.
 
 ## 📋 Table of Contents
 
+- [Current model (v4)](#-current-model-v4)
 - [Overview](#overview)
 - [Dataset](#dataset)
 - [Architecture](#architecture)
@@ -41,7 +88,7 @@ v2 fixes the methodology:
 |---|---|---|
 | Split | random by image | **stratified by `lesion_id`** (no lesion in two splits; unit-tested) |
 | Comparison | different recipe per model | **identical recipe**, only the imbalance strategy changes |
-| Seeds | 1 | **3 training seeds**, mean ± std |
+| Seeds | 1 | 1 so far (seed 0); the runner supports several, reported as mean ± std |
 | Metrics | accuracy, macro F1 | + **balanced accuracy, macro AUROC, melanoma sensitivity @ 90% specificity**, lesion-level **bootstrap 95% CIs** |
 | Synthetic data | raw Tanh output in [-1, 1] fed to an ImageNet-normalized classifier | converted to pixels → same augmentation + normalization as real images |
 | GAN quality | not measured | **FID / KID** per class vs. a real-vs-real reference |
@@ -92,9 +139,9 @@ python app.py                                # local
 bash scripts/make_space.sh && hf upload <user>/melanoma-detection build/hf_space . --repo-type space
 ```
 
-### Live demo (GitHub Pages, in-browser)
+### Browser demo (GitHub Pages)
 
-The public demo is a static site in `web/` that runs the model with ONNX Runtime Web, so it
+The live site is `web_next/` (v4, see the top of this page). This section describes the previous version, kept in `web/`: a static site that runs the model with ONNX Runtime Web, so it
 needs no server and costs nothing to host. `scripts/build_web.py` exports one ONNX graph
 that returns calibrated probabilities, the Mahalanobis OOD score and an exact Grad-CAM map
 for each class (the head after the last conv block is pool → Linear → ReLU → Linear, so the
@@ -105,12 +152,12 @@ identical.
 ```bash
 python -m scripts.build_web                  # web/model/lesion.onnx, web/data/, web/samples/
 python -m http.server 8765 --directory web   # local preview
-# deploy: push the contents of web/ (plus an empty .nojekyll) to the gh-pages branch
+# deploy: push the site folder's contents (plus an empty .nojekyll, without web_next/check/) to gh-pages
 ```
 
 CI (`.github/workflows/ci.yml`) runs the split, metric, GAN and API tests on every push.
 
-### Why the demo serves `plain`, not `dcgan`
+### Why the v3 demo served `plain`, not `dcgan`
 
 `dcgan` has the best balanced accuracy (0.804 vs 0.754 for `weighted_loss`), but its
 DCGAN images are far from realistic (FID 349 vs a real-vs-real reference of 68), and
@@ -123,9 +170,8 @@ Better generative models (StyleGAN2-ADA, diffusion) are the planned fix for the 
 
 ## 🛡️ v3: Conformal triage, a guarantee on missed cancers
 
-A top-1 label hides how unsure the model is. The deployed model's argmax finds only
-**53% of test melanomas**: a melanoma at 48% next to a nevus at 47% is reported as whichever
-is higher. v3 adds **class-conditional split conformal prediction**
+A top-1 label hides how unsure the model is. Referring only when the v3 model's top class
+is malignant catches **60% of test melanomas**: a melanoma at 47% next to a nevus at 48% is cleared. v3 adds **class-conditional split conformal prediction**
 ([`src/conformal.py`](src/conformal.py)). Each class *c* gets its own threshold *q<sub>c</sub>*,
 fitted only on validation images of class *c*. The prediction set is every class with
 1 − p<sub>c</sub>(x) ≤ q<sub>c</sub>, and it carries a finite-sample guarantee:
@@ -138,14 +184,18 @@ cancers be under-covered. **Triage rule:** an image is *low risk* only if its se
 malignant or pre-malignant class; otherwise it is referred. Results on the held-out test split,
 with lesion-level bootstrap 95% CIs:
 
-| Deployed model (EfficientNet-B0, `plain`) | Melanomas referred | All malignant referred | Benign cleared |
+| v3 model (EfficientNet-B0, `plain`) | Melanomas referred | All malignant referred | Benign cleared |
 |---|---|---|---|
-| argmax label | 53.3% (mel recall) | | |
+| refer if the top class is malignant | 59.9% | 71.7% | 92.9% |
+| one threshold on total malignant probability, set on validation | 94.6% | 96.9% | 67.7% |
 | **conformal triage** (α 0.10 / 0.05) | **95.2%** [91.7, 98.2] | **97.2%** [95.1, 99.0] | **64.5%** [61.4, 67.8] |
 
-Averaged over 500 random re-draws of calibration and test halves, per-class coverage matches
-the targets (mel 0.952, akiec 0.961, bcc 0.957, nv 0.899 at a 0.90 target), as the theory
-predicts. The browser demo (`web/`) shows the set and the triage verdict for every image.
+The gain comes from choosing a sensitive operating point: a single calibrated threshold triages
+about as well as the sets, which add a list of plausible diagnoses. The guarantee is an average, not
+a promise for one test set: melanoma was in its set for 92.2% of test images. Over 2,000 random
+re-splits by lesion, mean coverage matches the targets (mel 0.951, akiec 0.961, bcc 0.954, nv 0.901
+at a 0.90 target). It assumes new images resemble the calibration images and does not
+hold elsewhere. For the v4 model on other sources, see the top of this page. Code: [`experiments/audit_conformal_claims.py`](experiments/audit_conformal_claims.py). The browser demo shows the set and the triage verdict for every image.
 `results/conformal/deployed/` has the full grid of α values, the triage trade-off curve and a
 selective-prediction curve.
 

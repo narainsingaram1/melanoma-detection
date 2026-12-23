@@ -1,0 +1,30 @@
+{
+ "gauss_noise_dim": {
+  "n": 40,
+  "rejected": 0.975
+ },
+ "coarse_noise": {
+  "n": 40,
+  "rejected": 1.0
+ },
+ "stripes": {
+  "n": 40,
+  "rejected": 1.0
+ },
+ "text_page": {
+  "n": 40,
+  "rejected": 0.45
+ },
+ "shapes": {
+  "n": 40,
+  "rejected": 0.35
+ },
+ "skin_tone_plain": {
+  "n": 40,
+  "rejected": 1.0
+ },
+ "skin_tone_soft_noise": {
+  "n": 40,
+  "rejected": 0.75
+ }
+}

@@ -1,0 +1,14 @@
+convnext_tiny_288_hambcn_r2_s0: 16286 training images from ['ham', 'bcn'], 508 steps/epoch, Tesla T4
+convnext_tiny_288_hambcn_r2_s0 ep 1/12 loss=1.2820 ham_val[bal=0.5903 auroc=0.9349 mel@90=0.7168] bcn_val[bal=0.5263 auroc=0.8543 mel@90=0.4634] (166s)
+convnext_tiny_288_hambcn_r2_s0 ep 2/12 loss=1.0612 ham_val[bal=0.7164 auroc=0.9614 mel@90=0.7688] bcn_val[bal=0.5765 auroc=0.8876 mel@90=0.5163] (147s)
+convnext_tiny_288_hambcn_r2_s0 ep 3/12 loss=0.9713 ham_val[bal=0.7420 auroc=0.9696 mel@90=0.7977] bcn_val[bal=0.6304 auroc=0.8971 mel@90=0.5285] (148s)
+convnext_tiny_288_hambcn_r2_s0 ep 4/12 loss=0.8997 ham_val[bal=0.7492 auroc=0.9702 mel@90=0.7861] bcn_val[bal=0.6395 auroc=0.9052 mel@90=0.5691] (148s)
+convnext_tiny_288_hambcn_r2_s0 ep 5/12 loss=0.8678 ham_val[bal=0.7450 auroc=0.9686 mel@90=0.7572] bcn_val[bal=0.6448 auroc=0.9075 mel@90=0.5528] (148s)
+convnext_tiny_288_hambcn_r2_s0 ep 6/12 loss=0.8356 ham_val[bal=0.7417 auroc=0.9670 mel@90=0.7572] bcn_val[bal=0.6537 auroc=0.9087 mel@90=0.5569] (148s)
+convnext_tiny_288_hambcn_r2_s0 ep 7/12 loss=0.8076 ham_val[bal=0.7211 auroc=0.9652 mel@90=0.7861] bcn_val[bal=0.6354 auroc=0.9085 mel@90=0.5772] (149s)
+convnext_tiny_288_hambcn_r2_s0 ep 8/12 loss=0.7935 ham_val[bal=0.7140 auroc=0.9644 mel@90=0.7746] bcn_val[bal=0.6357 auroc=0.9057 mel@90=0.5732] (148s)
+convnext_tiny_288_hambcn_r2_s0 ep 9/12 loss=0.7603 ham_val[bal=0.7258 auroc=0.9636 mel@90=0.7861] bcn_val[bal=0.6298 auroc=0.9052 mel@90=0.5976] (148s)
+convnext_tiny_288_hambcn_r2_s0 ep 10/12 loss=0.7447 ham_val[bal=0.7306 auroc=0.9619 mel@90=0.7746] bcn_val[bal=0.6497 auroc=0.9051 mel@90=0.5732] (148s)
+convnext_tiny_288_hambcn_r2_s0 ep 11/12 loss=0.7600 ham_val[bal=0.7374 auroc=0.9603 mel@90=0.7803] bcn_val[bal=0.6552 auroc=0.9051 mel@90=0.5772] (148s)
+convnext_tiny_288_hambcn_r2_s0 ep 12/12 loss=0.7592 ham_val[bal=0.7438 auroc=0.9599 mel@90=0.7803] bcn_val[bal=0.6537 auroc=0.9050 mel@90=0.5772] (148s)
+convnext_tiny_288_hambcn_r2_s0: done, best epoch 6, val score 1.6356, 30 min, peak GPU 3.6 GB

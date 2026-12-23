@@ -1,0 +1,15 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dinov2_base_288_hambcn_r2_s0: 16286 training images from ['ham', 'bcn'], 508 steps/epoch, Tesla T4
+dinov2_base_288_hambcn_r2_s0 ep 1/12 loss=1.3752 ham_val[bal=0.5877 auroc=0.9450 mel@90=0.6879] bcn_val[bal=0.5449 auroc=0.8746 mel@90=0.4837] (335s)
+dinov2_base_288_hambcn_r2_s0 ep 2/12 loss=1.1530 ham_val[bal=0.6989 auroc=0.9633 mel@90=0.7514] bcn_val[bal=0.6249 auroc=0.8989 mel@90=0.5244] (335s)
+dinov2_base_288_hambcn_r2_s0 ep 3/12 loss=1.0646 ham_val[bal=0.7321 auroc=0.9694 mel@90=0.7688] bcn_val[bal=0.6391 auroc=0.9058 mel@90=0.5366] (334s)
+dinov2_base_288_hambcn_r2_s0 ep 4/12 loss=1.0117 ham_val[bal=0.7361 auroc=0.9707 mel@90=0.7572] bcn_val[bal=0.6709 auroc=0.9125 mel@90=0.5691] (335s)
+dinov2_base_288_hambcn_r2_s0 ep 5/12 loss=0.9715 ham_val[bal=0.7500 auroc=0.9698 mel@90=0.7803] bcn_val[bal=0.6827 auroc=0.9185 mel@90=0.5528] (334s)
+dinov2_base_288_hambcn_r2_s0 ep 6/12 loss=0.9392 ham_val[bal=0.7645 auroc=0.9654 mel@90=0.7688] bcn_val[bal=0.6988 auroc=0.9209 mel@90=0.6016] (335s)
+dinov2_base_288_hambcn_r2_s0 ep 7/12 loss=0.9112 ham_val[bal=0.7725 auroc=0.9615 mel@90=0.7746] bcn_val[bal=0.6909 auroc=0.9217 mel@90=0.6138] (335s)
+dinov2_base_288_hambcn_r2_s0 ep 8/12 loss=0.8927 ham_val[bal=0.7772 auroc=0.9607 mel@90=0.7572] bcn_val[bal=0.6788 auroc=0.9204 mel@90=0.6016] (335s)
+dinov2_base_288_hambcn_r2_s0 ep 9/12 loss=0.8557 ham_val[bal=0.7770 auroc=0.9601 mel@90=0.7572] bcn_val[bal=0.6713 auroc=0.9201 mel@90=0.6057] (335s)
+dinov2_base_288_hambcn_r2_s0 ep 10/12 loss=0.8349 ham_val[bal=0.7714 auroc=0.9593 mel@90=0.7514] bcn_val[bal=0.6710 auroc=0.9172 mel@90=0.6138] (335s)
+dinov2_base_288_hambcn_r2_s0 ep 11/12 loss=0.8433 ham_val[bal=0.7672 auroc=0.9585 mel@90=0.7457] bcn_val[bal=0.6696 auroc=0.9149 mel@90=0.6098] (334s)
+dinov2_base_288_hambcn_r2_s0 ep 12/12 loss=0.8423 ham_val[bal=0.7666 auroc=0.9579 mel@90=0.7399] bcn_val[bal=0.6665 auroc=0.9136 mel@90=0.6138] (334s)
+dinov2_base_288_hambcn_r2_s0: done, best epoch 6, val score 1.6748, 67 min, peak GPU 4.1 GB

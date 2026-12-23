@@ -1,0 +1,59 @@
+{
+ "threshold": 0.98,
+ "ham_train": {
+  "similar_to_heldout": 1,
+  "dropped": 0,
+  "similarity_p99_max": [
+   0.9610911011695862,
+   0.9911777377128601
+  ],
+  "pairs": [
+   [
+    "ISIC_0030074",
+    "ISIC_0025226",
+    "ham_test",
+    0.9912
+   ]
+  ]
+ },
+ "bcn_train": {
+  "similar_to_heldout": 5,
+  "dropped": 5,
+  "similarity_p99_max": [
+   0.9587565064430237,
+   1.000000238418579
+  ],
+  "pairs": [
+   [
+    "ISIC_0057272",
+    "ISIC_0072042",
+    "bcn_val",
+    1.0
+   ],
+   [
+    "ISIC_0063304",
+    "ISIC_0064285",
+    "bcn_val",
+    1.0
+   ],
+   [
+    "ISIC_0065639",
+    "ISIC_0065588",
+    "bcn_val",
+    1.0
+   ],
+   [
+    "ISIC_0067502",
+    "ISIC_0067980",
+    "bcn_val",
+    1.0
+   ],
+   [
+    "ISIC_0071017",
+    "ISIC_0069013",
+    "bcn_val",
+    1.0
+   ]
+  ]
+ }
+}

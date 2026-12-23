@@ -1,0 +1,15 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+convnext_tiny_22k_288_hambcn_r2_s0: 16286 training images from ['ham', 'bcn'], 508 steps/epoch, Tesla T4
+convnext_tiny_22k_288_hambcn_r2_s0 ep 1/12 loss=1.4104 ham_val[bal=0.4674 auroc=0.8852 mel@90=0.6012] bcn_val[bal=0.3595 auroc=0.7986 mel@90=0.3862] (161s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 2/12 loss=1.2204 ham_val[bal=0.5955 auroc=0.9434 mel@90=0.7283] bcn_val[bal=0.5288 auroc=0.8573 mel@90=0.4553] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 3/12 loss=1.1283 ham_val[bal=0.6384 auroc=0.9569 mel@90=0.7341] bcn_val[bal=0.5716 auroc=0.8782 mel@90=0.4472] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 4/12 loss=1.0820 ham_val[bal=0.6961 auroc=0.9625 mel@90=0.7572] bcn_val[bal=0.5791 auroc=0.8947 mel@90=0.4593] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 5/12 loss=1.0375 ham_val[bal=0.7227 auroc=0.9660 mel@90=0.7803] bcn_val[bal=0.6180 auroc=0.8990 mel@90=0.4959] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 6/12 loss=1.0109 ham_val[bal=0.7549 auroc=0.9677 mel@90=0.8035] bcn_val[bal=0.6277 auroc=0.8997 mel@90=0.5244] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 7/12 loss=0.9912 ham_val[bal=0.7499 auroc=0.9677 mel@90=0.7919] bcn_val[bal=0.6467 auroc=0.8961 mel@90=0.5366] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 8/12 loss=0.9777 ham_val[bal=0.7381 auroc=0.9689 mel@90=0.7861] bcn_val[bal=0.6441 auroc=0.8947 mel@90=0.5407] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 9/12 loss=0.9539 ham_val[bal=0.7378 auroc=0.9687 mel@90=0.8092] bcn_val[bal=0.6444 auroc=0.8956 mel@90=0.5447] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 10/12 loss=0.9428 ham_val[bal=0.7382 auroc=0.9676 mel@90=0.8092] bcn_val[bal=0.6621 auroc=0.8960 mel@90=0.5732] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 11/12 loss=0.9485 ham_val[bal=0.7402 auroc=0.9667 mel@90=0.8150] bcn_val[bal=0.6567 auroc=0.8947 mel@90=0.5691] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0 ep 12/12 loss=0.9463 ham_val[bal=0.7370 auroc=0.9664 mel@90=0.8092] bcn_val[bal=0.6576 auroc=0.8942 mel@90=0.5854] (142s)
+convnext_tiny_22k_288_hambcn_r2_s0: done, best epoch 10, val score 1.6319, 29 min, peak GPU 3.7 GB
