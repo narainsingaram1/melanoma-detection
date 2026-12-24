@@ -35,7 +35,15 @@ The sensitivity gain is not statistically clear (paired difference 0.090, interv
 
 1. **More data:** 16,286 training images from HAM10000 and BCN20000, split by lesion, with near-duplicates of held-out images removed. The loss is adjusted for each source's class mix ([`src/multi_site.py`](src/multi_site.py)).
 2. **Three teachers:** ConvNeXt-Base at 384 px and DINOv2-Base at 280 and 378 px, chosen on validation data.
-3. **Distillation:** the small model learns from the teachers' averaged predictions. On HAM10000 it matches a combination of seven large models (melanoma AUROC 0.951 vs 0.949). On the other two sets the seven are better on some measures. With one training run each, the distilled model scored higher on validation than the same model without teachers (1.717 vs 1.681, balanced accuracy plus macro AUROC).
+3. **Distillation:** the small model learns from the teachers' averaged predictions. On HAM10000 it matches a combination of seven large models (melanoma AUROC 0.951 vs 0.949). On the other two sets the seven are better on some measures. The website's model (seed 0) was chosen on validation data. To check the teachers' effect, the same model was then trained with and without them on three seeds. The gain is small, but it was positive for every seed on every test set ([`experiments/paper_stats.py`](experiments/paper_stats.py)):
+
+   | Melanoma AUROC, mean of three runs | Without teachers | Distilled | Gain, 95% interval |
+   |---|---|---|---|
+   | HAM10000 | 0.940 | 0.949 | +0.010 [0.003, 0.018] |
+   | BCN20000 | 0.873 | 0.885 | +0.012 [0.003, 0.021] |
+   | Other ISIC 2019 images | 0.857 | 0.874 | +0.017 [0.010, 0.025] |
+
+   The intervals cover the choice of test lesions, not variation between training runs. On BCN20000 one seed gained only 0.002. The website's run has the highest melanoma AUROC of the three distilled runs on each test set, by at most 0.006.
 4. **Safety settings:** temperature scaling and conformal thresholds are fitted on HAM10000 validation images.
 
 **Known limits:** the check for non-skin pictures catches 89% of ordinary photos but only 45% of text pages and 35% of drawings with coloured shapes. It also wrongly rejects 19 of the 1,502 test lesions, including 7 of 21 vascular lesions (no melanomas). Test sets were looked at in several rounds of this project, so treat small differences with caution.
@@ -45,6 +53,7 @@ pip install timm onnx onnxruntime markdown
 python -m scripts.build_kaggle --user <kaggle-username>        # training jobs (free Kaggle GPUs)
 python -m experiments.pick_round                                # choose models on validation data only
 python -m experiments.small_test                                # test results -> results/cloud_distil/small_test.json
+python -m experiments.paper_stats                               # three-seed comparison, triage rules -> results/paper_stats.json
 python -m scripts.build_kaggle_web --user <kaggle-username>    # features and prepared test photos
 python -m scripts.build_web_next                                # website model, settings and Results page
 python -m http.server 8766 --directory web_next                 # local preview
